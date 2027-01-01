@@ -21,6 +21,8 @@ jobs:
           exit-code: '1'
           severity: CRITICAL
           ignore-unfixed: true
+      - if: failure() && hashFiles('results/trivy.json') != ''
+        run: jq -r '.Results[] | .Vulnerabilities[]? | [.PkgName,.VulnerabilityID,.FixedVersion] | @tsv' results/trivy.json
       - run: docker compose up --no-build -d --wait
       - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs
       - run: INTEGRATION_URL=http://127.0.0.1:8080 node --env-file=.env --test --test-reporter=tap tests/api.test.cjs >results/integration.tap
