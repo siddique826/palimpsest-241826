@@ -1,0 +1,13 @@
+groups:
+  - name: archive
+    rules:
+      - alert: LostReplica
+        expr: sum(up{job="palimpsest"}) < 2
+        for: 6s
+        labels: {severity: warning}
+        annotations: {summary: "Fewer than two archive targets are reachable"}
+      - alert: SlowArchive
+        expr: histogram_quantile(0.95, sum by(le) (rate(palimpsest_http_seconds_bucket[1m]))) > 0.5
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "Archive p95 above half a second"}

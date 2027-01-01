@@ -1,11 +1,23 @@
 {
-  "version": "logit-1",
+  "version": "logit-2",
   "w": [
-    -2.798341906666752,
-    3.7573145194124864,
-    3.385013192620149,
-    -2.3300857622448325
+    -2.7983419066667485,
+    3.75731451941248,
+    3.3850131926201454,
+    -2.3300857622448294
   ],
-  "brier": 0.15953861292887558,
-  "trainingRows": 1620
+  "base": 0.4351851851851852,
+  "trainingRows": 1620,
+  "features": [
+    "bias",
+    "ink/100",
+    "fibres/100",
+    "gap/25"
+  ],
+  "seed": 9377,
+  "order": "archive order, 160 passes, SGD 0.025",
+  "fit": "1..75 develop 76..90 refit 1..90 evaluate 91..120",
+  "command": "npm run train",
+  "archiveSha256": "0e30fd835e05912408709ce26e28b83dd0ac343841ff8374bd014b49d7d3740d",
+  "brier": 0.15953861292887564
 }

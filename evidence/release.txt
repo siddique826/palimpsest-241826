@@ -1,0 +1,8 @@
+Release tag avar-v2 | private local Git | feature/hearing | ARC-1 through ARC-4
+Implementation revision 741b833 | baseline 5f262dc | local release ID palimpsest-2
+Local checks: unit-api.tap, postgres.tap, browser.txt, locks.json, cache.ndjson
+Native services: Node 24, PostgreSQL 16.14, Redis 7.4.2, NGINX 1.28, Prometheus 3.5, Grafana 12.1
+Measured source executed before final formatting, input filename guard and log timestamp changes.
+Compose configuration validated, Docker engine unavailable. Target Compose PostgreSQL is 17.
+Local process rejection/recovery: restart.txt. Fresh second cluster recovery: restore.txt.
+No PR URL, GitHub Actions run, registry digest, image rollback or external promotion claimed.

@@ -1,0 +1,8 @@
+Two independent PostgreSQL data directories
+port=55432
+264|7
+02caf8c6c1f2a25970476a0722f8af9779a620a897c3e0e282d9e190d0a3dfdb
+port=55433
+264|7
+02caf8c6c1f2a25970476a0722f8af9779a620a897c3e0e282d9e190d0a3dfdb
+Replayed publication byte-identical

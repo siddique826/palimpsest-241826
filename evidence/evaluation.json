@@ -1,0 +1,110 @@
+{
+  "constant": {
+    "n": 540,
+    "brier": 0.24363854595336043,
+    "bands": [
+      {
+        "lower": 0,
+        "n": 0,
+        "predicted": null,
+        "observed": null
+      },
+      {
+        "lower": 0.2,
+        "n": 0,
+        "predicted": null,
+        "observed": null
+      },
+      {
+        "lower": 0.4,
+        "n": 540,
+        "predicted": 0.4351851851851889,
+        "observed": 0.4185185185185185
+      },
+      {
+        "lower": 0.6,
+        "n": 0,
+        "predicted": null,
+        "observed": null
+      },
+      {
+        "lower": 0.8,
+        "n": 0,
+        "predicted": null,
+        "observed": null
+      }
+    ]
+  },
+  "logit": {
+    "n": 540,
+    "brier": 0.15953861292887564,
+    "bands": [
+      {
+        "lower": 0,
+        "n": 148,
+        "predicted": 0.10071277786654735,
+        "observed": 0.07432432432432433
+      },
+      {
+        "lower": 0.2,
+        "n": 122,
+        "predicted": 0.2963185660941013,
+        "observed": 0.2540983606557377
+      },
+      {
+        "lower": 0.4,
+        "n": 98,
+        "predicted": 0.49291945498258866,
+        "observed": 0.5
+      },
+      {
+        "lower": 0.6,
+        "n": 91,
+        "predicted": 0.6970090788635844,
+        "observed": 0.7142857142857143
+      },
+      {
+        "lower": 0.8,
+        "n": 81,
+        "predicted": 0.8890431821504715,
+        "observed": 0.8641975308641975
+      }
+    ]
+  },
+  "grid": {
+    "n": 540,
+    "brier": 0.17565394504712056,
+    "bands": [
+      {
+        "lower": 0,
+        "n": 128,
+        "predicted": 0.13728109565802568,
+        "observed": 0.109375
+      },
+      {
+        "lower": 0.2,
+        "n": 146,
+        "predicted": 0.3064275096603228,
+        "observed": 0.2602739726027397
+      },
+      {
+        "lower": 0.4,
+        "n": 103,
+        "predicted": 0.5160318416830371,
+        "observed": 0.5339805825242718
+      },
+      {
+        "lower": 0.6,
+        "n": 122,
+        "predicted": 0.6925921297717033,
+        "observed": 0.6721311475409836
+      },
+      {
+        "lower": 0.8,
+        "n": 41,
+        "predicted": 0.8851185812567924,
+        "observed": 0.9024390243902439
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+name: Archive
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24, cache: npm}
+      - run: mkdir -p results && npm ci && npm run check && npm run build
+      - run: node --test --test-reporter=tap tests/*.test.cjs > results/check.tap
+      - run: npm audit --omit=dev --audit-level=high --json > results/dependencies.json
+      - run: node scripts/setup.cjs && docker build --build-arg RELEASE_ID="$GITHUB_SHA" -t palimpsest:local .
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: palimpsest:local
+          format: json
+          output: results/trivy.json
+          exit-code: '1'
+          severity: CRITICAL
+          ignore-unfixed: true
+      - if: failure() && hashFiles('results/trivy.json') != ''
+        run: jq -r '.Results[] | .Vulnerabilities[]? | [.PkgName,.VulnerabilityID,.FixedVersion] | @tsv' results/trivy.json
+      - run: docker compose up --no-build -d --wait
+      - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs
+      - run: INTEGRATION_URL=http://127.0.0.1:8080 node --env-file=.env --test --test-reporter=tap tests/api.test.cjs >results/integration.tap
+      - run: |
+          npm install --prefix /tmp/pw playwright-core@1.57.0
+          BASE_URL=http://127.0.0.1:8080 CHROME_BIN=$(which google-chrome) NODE_PATH=/tmp/pw/node_modules node --env-file=.env scripts/browser.cjs
+      - run: docker save palimpsest:local -o /tmp/verified.tar
+      - uses: actions/upload-artifact@v4
+        with: {name: verified, path: /tmp/verified.tar, retention-days: 1}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: checks, path: results}
+      - if: always()
+        run: docker compose down
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions: {contents: read, packages: write}
+    outputs:
+      image: ${{ steps.image.outputs.ref }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: verified, path: /tmp}
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker load -i /tmp/verified.tar
+          docker tag palimpsest:local "$repo:$GITHUB_SHA"
+          docker push "$repo:$GITHUB_SHA"
+          echo "ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$repo:$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+  staging:
+    if: vars.ENABLE_RELEASE == 'yes'
+    needs: [publish]
+    runs-on: [self-hosted, palimpsest, staging]
+    environment: staging
+    concurrency: palimpsest-staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: bash ops/release.sh
+        env:
+          IMAGE: ${{ needs.publish.outputs.image }}
+          REVISION: ${{ github.sha }}
+          RELEASE_DIR: ${{ vars.RELEASE_DIR }}
+          STAGE: staging
+  examination:
+    if: vars.ENABLE_RELEASE == 'yes'
+    needs: [publish, staging]
+    runs-on: [self-hosted, palimpsest, examination]
+    environment: examination
+    concurrency: palimpsest-examination
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: bash ops/release.sh
+        env:
+          IMAGE: ${{ needs.publish.outputs.image }}
+          REVISION: ${{ github.sha }}
+          RELEASE_DIR: ${{ vars.RELEASE_DIR }}
+          STAGE: examination

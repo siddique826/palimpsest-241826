@@ -1,0 +1,444 @@
+{
+  "optimal": {
+    "choices": [
+      {
+        "id": "L1",
+        "worst": 0,
+        "mean": 0,
+        "cost": 1.4
+      },
+      {
+        "id": "L2",
+        "worst": 0,
+        "mean": 0,
+        "cost": 2.16
+      },
+      {
+        "id": "L3",
+        "worst": 0,
+        "mean": 0,
+        "cost": 2.16
+      },
+      {
+        "id": "L4",
+        "worst": 1,
+        "mean": 0.12800000000000003,
+        "cost": 2.8
+      },
+      {
+        "id": "STOP",
+        "worst": 4,
+        "mean": 4,
+        "cost": 0
+      }
+    ],
+    "nodes": 226,
+    "distinct": 91,
+    "ms": 3.164623000000006
+  },
+  "cheapest": {
+    "choices": [
+      {
+        "id": "L1",
+        "worst": 0,
+        "mean": 0,
+        "cost": 1.4
+      }
+    ],
+    "nodes": 10,
+    "distinct": 10,
+    "ms": 0.11253999999996722
+  },
+  "stages": [
+    {
+      "version": 1,
+      "verifier": {
+        "total": 4,
+        "denials": 2,
+        "affirmations": 2,
+        "verdict": "Disputed",
+        "basis": null,
+        "withdrawal": null,
+        "witnesses": [
+          "A+.Q+.E+.N+.O+.H+/B+.W+.D+.I+.P+.G+",
+          "A+.Q+.E+.I+.O+.H+/B+.W+.D+.N+.P+.G+"
+        ]
+      },
+      "budget": 3,
+      "unused": [
+        "N1",
+        "H1",
+        "Q1",
+        "D2"
+      ],
+      "policy": {
+        "ms": 3.0481169999999906,
+        "states": 99,
+        "choices": [
+          {
+            "id": "L1",
+            "worst": 0,
+            "mean": 0,
+            "cost": 1.4
+          },
+          {
+            "id": "L2",
+            "worst": 0,
+            "mean": 0,
+            "cost": 2.16
+          },
+          {
+            "id": "L3",
+            "worst": 0,
+            "mean": 0,
+            "cost": 2.16
+          },
+          {
+            "id": "L4",
+            "worst": 1,
+            "mean": 0.12800000000000003,
+            "cost": 2.8
+          },
+          {
+            "id": "STOP",
+            "worst": 4,
+            "mean": 4,
+            "cost": 0
+          }
+        ]
+      },
+      "constant": [
+        {
+          "key": "A+.Q+.E+.I+.O+.H+/B+.W+.D+.N+.P+.G+",
+          "score": -8.319836254141611,
+          "denied": false,
+          "lines": [
+            "At dawn, the queen did indeed order the gates opened.",
+            "At dusk, the warden did not order the gates opened."
+          ]
+        },
+        {
+          "key": "A+.Q+.E+.I+.P+.G+/B+.W+.D+.N+.O+.H+",
+          "score": -8.319836254141611,
+          "denied": false,
+          "lines": [
+            "At dawn, the queen did indeed order the gates opened.",
+            "At dusk, the warden did not order the gates opened."
+          ]
+        },
+        {
+          "key": "A+.Q+.E+.N+.O+.H+/B+.W+.D+.I+.P+.G+",
+          "score": -8.319836254141611,
+          "denied": true,
+          "lines": [
+            "At dawn, the queen did not order the gates opened.",
+            "At dusk, the warden did indeed order the gates opened."
+          ]
+        },
+        {
+          "key": "A+.Q+.E+.N+.P+.G+/B+.W+.D+.I+.O+.H+",
+          "score": -8.319836254141611,
+          "denied": true,
+          "lines": [
+            "At dawn, the queen did not order the gates opened.",
+            "At dusk, the warden did indeed order the gates opened."
+          ]
+        }
+      ],
+      "blankAlternatives": []
+    },
+    {
+      "version": 3,
+      "verifier": {
+        "total": 2,
+        "denials": 0,
+        "affirmations": 2,
+        "verdict": "Affirmed",
+        "basis": [
+          "L1"
+        ],
+        "withdrawal": null,
+        "witnesses": [
+          "A+.Q+.E+.I+.O+.H+/B+.W+.D+.N+.P+.G+"
+        ]
+      },
+      "budget": 2,
+      "unused": [
+        "H1",
+        "Q1",
+        "D2"
+      ],
+      "policy": {
+        "ms": 0.01891899999998259,
+        "states": 1,
+        "choices": [
+          {
+            "id": "STOP",
+            "worst": 0,
+            "mean": 0,
+            "cost": 0
+          }
+        ]
+      },
+      "constant": [
+        {
+          "key": "A+.Q+.E+.I+.O+.H+/B+.W+.D+.N+.P+.G+",
+          "score": -8.319836254141611,
+          "denied": false,
+          "lines": [
+            "At dawn, the queen did indeed order the gates opened.",
+            "At dusk, the warden did not order the gates opened."
+          ]
+        },
+        {
+          "key": "A+.Q+.E+.I+.P+.G+/B+.W+.D+.N+.O+.H+",
+          "score": -8.319836254141611,
+          "denied": false,
+          "lines": [
+            "At dawn, the queen did indeed order the gates opened.",
+            "At dusk, the warden did not order the gates opened."
+          ]
+        }
+      ],
+      "blankAlternatives": [
+        {
+          "blank": "L1",
+          "verdict": "Disputed",
+          "total": 4,
+          "negative": 2
+        }
+      ]
+    },
+    {
+      "version": 5,
+      "verifier": {
+        "total": 1,
+        "denials": 0,
+        "affirmations": 1,
+        "verdict": "Affirmed",
+        "basis": [
+          "L1"
+        ],
+        "withdrawal": null,
+        "witnesses": [
+          "A+.Q+.E+.I+.P+.G+/B+.W+.D+.N+.O+.H+"
+        ]
+      },
+      "budget": 1,
+      "unused": [
+        "Q1",
+        "D2"
+      ],
+      "policy": {
+        "ms": 0.018077000000005228,
+        "states": 1,
+        "choices": [
+          {
+            "id": "STOP",
+            "worst": 0,
+            "mean": 0,
+            "cost": 0
+          }
+        ]
+      },
+      "constant": [
+        {
+          "key": "A+.Q+.E+.I+.P+.G+/B+.W+.D+.N+.O+.H+",
+          "score": -8.319836254141611,
+          "denied": false,
+          "lines": [
+            "At dawn, the queen did indeed order the gates opened.",
+            "At dusk, the warden did not order the gates opened."
+          ]
+        }
+      ],
+      "blankAlternatives": [
+        {
+          "blank": "L1",
+          "verdict": "Disputed",
+          "total": 2,
+          "negative": 1
+        },
+        {
+          "blank": "L2",
+          "verdict": "Affirmed",
+          "total": 2,
+          "negative": 0
+        }
+      ]
+    },
+    {
+      "version": 7,
+      "verifier": {
+        "total": 0,
+        "denials": 0,
+        "affirmations": 0,
+        "verdict": "Conflict",
+        "basis": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "withdrawal": [
+          "L1"
+        ],
+        "witnesses": []
+      },
+      "budget": 0,
+      "unused": [
+        "D2"
+      ],
+      "policy": {
+        "states": 0,
+        "choices": []
+      },
+      "constant": [],
+      "blankAlternatives": [
+        {
+          "blank": "L1",
+          "verdict": "Denied",
+          "total": 1,
+          "negative": 1
+        },
+        {
+          "blank": "L2",
+          "verdict": "Affirmed",
+          "total": 1,
+          "negative": 0
+        },
+        {
+          "blank": "L3",
+          "verdict": "Affirmed",
+          "total": 1,
+          "negative": 0
+        }
+      ]
+    },
+    {
+      "version": 8,
+      "verifier": {
+        "total": 1,
+        "denials": 0,
+        "affirmations": 1,
+        "verdict": "Affirmed",
+        "basis": [
+          "L1"
+        ],
+        "withdrawal": null,
+        "witnesses": [
+          "A+.Q+.E+.I+.P+.G+/B+.W+.D+.N+.O+.H+"
+        ]
+      },
+      "budget": 0,
+      "unused": [
+        "D2"
+      ],
+      "policy": {
+        "ms": 0.02785199999999577,
+        "states": 1,
+        "choices": [
+          {
+            "id": "STOP",
+            "worst": 0,
+            "mean": 0,
+            "cost": 0
+          }
+        ]
+      },
+      "constant": [
+        {
+          "key": "A+.Q+.E+.I+.P+.G+/B+.W+.D+.N+.O+.H+",
+          "score": -8.319836254141611,
+          "denied": false,
+          "lines": [
+            "At dawn, the queen did indeed order the gates opened.",
+            "At dusk, the warden did not order the gates opened."
+          ]
+        }
+      ],
+      "blankAlternatives": [
+        {
+          "blank": "L1",
+          "verdict": "Affirmed",
+          "total": 1,
+          "negative": 0
+        },
+        {
+          "blank": "L2",
+          "verdict": "Affirmed",
+          "total": 1,
+          "negative": 0
+        },
+        {
+          "blank": "L3",
+          "verdict": "Affirmed",
+          "total": 1,
+          "negative": 0
+        }
+      ]
+    },
+    {
+      "version": 10,
+      "verifier": {
+        "total": 1,
+        "denials": 0,
+        "affirmations": 1,
+        "verdict": "Affirmed",
+        "basis": [
+          "L1"
+        ],
+        "withdrawal": null,
+        "witnesses": [
+          "A+.Q+.E+.I+.P+.G+/B+.W+.D+.N+.O+.H+"
+        ]
+      },
+      "budget": 0,
+      "unused": [
+        "D2"
+      ],
+      "policy": {
+        "ms": 0.026891000000034637,
+        "states": 1,
+        "choices": [
+          {
+            "id": "STOP",
+            "worst": 0,
+            "mean": 0,
+            "cost": 0
+          }
+        ]
+      },
+      "constant": [
+        {
+          "key": "A+.Q+.E+.I+.P+.G+/B+.W+.D+.N+.O+.H+",
+          "score": -8.319836254141611,
+          "denied": false,
+          "lines": [
+            "At dawn, the queen did indeed order the gates opened.",
+            "At dusk, the warden did not order the gates opened."
+          ]
+        }
+      ],
+      "blankAlternatives": [
+        {
+          "blank": "L1",
+          "verdict": "Affirmed",
+          "total": 1,
+          "negative": 0
+        },
+        {
+          "blank": "L2",
+          "verdict": "Affirmed",
+          "total": 1,
+          "negative": 0
+        },
+        {
+          "blank": "L3",
+          "verdict": "Affirmed",
+          "total": 1,
+          "negative": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,17 +1,41 @@
 import React, {
-  useState,
-  useEffect,
-  useMemo,
   createContext,
   useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, Routes, Route, NavLink } from "react-router-dom";
+import {
+  HashRouter,
+  Routes,
+  Route,
+  NavLink,
+  useSearchParams,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { Provider, useSelector, useDispatch } from "react-redux";
 import { configureStore, createSlice } from "@reduxjs/toolkit";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./style.css";
-const api = async (path, body) => {
+const Folio = createContext(null),
+  useDesk = () => useContext(Folio);
+const pins = createSlice({
+  name: "pin",
+  initialState: "",
+  reducers: { set: (_, a) => a.payload },
+});
+const store = configureStore({ reducer: pins.reducer });
+const pct = (x) => (x == null ? "—" : (100 * x).toFixed(2) + "%");
+const fact = (r) =>
+  r.kind === "upper"
+    ? r.a + " in Dawn"
+    : r.kind === "turned"
+      ? r.a + " reversed"
+      : r.a + (r.kind === "same" ? " with " : " before ") + r.b;
+async function api(path, body) {
   const r = await fetch("/" + path, {
     method: body ? "POST" : "GET",
     headers: {
@@ -19,151 +43,245 @@ const api = async (path, body) => {
       Authorization: "Bearer " + sessionStorage.token,
     },
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(9000),
   });
-  const data = await r.json();
-  if (!r.ok) throw Error(data.message || r.statusText);
-  return data;
-};
-const selection = createSlice({
-  name: "selection",
-  initialState: [],
-  reducers: {
-    toggle: (list, { payload: s }) =>
-      list.includes(s) ? list.filter((i) => i !== s) : [...list, s],
-    set: (_, a) => a.payload,
-  },
-});
-const store = configureStore({ reducer: selection.reducer });
-const Folio = createContext(null);
-const pct = (n) => (100 * n).toFixed(1) + "%";
-function useFolio(id) {
-  const [folio, set] = useState(null),
-    [error, fail] = useState("");
-  const refresh = () =>
-    api("api/folio/" + id)
-      .then((s) => {
-        set(s);
-        fail("");
-      })
-      .catch((e) => fail(e.message));
-  useEffect(() => {
-    set(null);
-    refresh();
-    const t = setInterval(refresh, 5000);
-    return () => clearInterval(t);
-  }, [id]);
-  return { folio, error, refresh, set };
+  if (r.status === 401 && path !== "login")
+    window.dispatchEvent(new Event("expired"));
+  const x = await r.json();
+  if (!r.ok)
+    throw Object.assign(Error([x.message || r.statusText].flat().join(" ")), {
+      status: r.status,
+    });
+  return x;
 }
-function Login({ enter }) {
-  const [name, user] = useState("curator"),
-    [password, pass] = useState(""),
-    [error, msg] = useState("");
-  async function login(e) {
-    e.preventDefault();
-    try {
-      const info = await api("login", { name, password });
-      sessionStorage.token = info.token;
-      sessionStorage.role = info.role;
-      enter(info.role);
-    } catch (x) {
-      msg(x.message);
-    }
-  }
+function Seal() {
   return (
-    <main className="container auth">
-      <small>ROYAL ARCHIVE / THE TWO DEPOSITIONS</small>
-      <h1>Palimpsest</h1>
-      <p>One word survives. Which account did it belong to?</p>
-      <form onSubmit={login}>
+    <svg
+      aria-hidden="true"
+      width="40"
+      height="40"
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+    >
+      <circle cx="24" cy="24" r="22" />
+      <path d="M9 27h30M13 23a11 11 0 0 1 22 0zM12 31h24M16 35h16M20 39h8M24 6v4M9 13l4 3M39 13l-4 3" />
+    </svg>
+  );
+}
+function Login({ enter, expired }) {
+  const [role, set] = useState("curator"),
+    [pw, write] = useState(""),
+    [error, report] = useState(
+      expired ? "Session expired. Sign in to resume." : "",
+    );
+  return (
+    <main className="login">
+      <section>
+        <Seal />
+        <small>Royal Archive of Avar</small>
+        <h1>Palimpsest</h1>
+        <p>
+          Two depositions. One surviving “not”.
+          <br />
+          Which witness denied the order?
+        </p>
+        <div className="art" aria-hidden="true">
+          <div /> <i /> <b />{" "}
+        </div>
+      </section>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          try {
+            const x = await api("login", { name: role, password: pw });
+            sessionStorage.token = x.token;
+            sessionStorage.role = x.role;
+            enter(x.role);
+          } catch (err) {
+            report(
+              err.status === 401
+                ? "Check the selected role and password."
+                : err.message,
+            );
+          }
+        }}
+      >
+        <small>Restricted collection</small>
+        <h2>Enter the archive</h2>
         <label>
           Console
-          <select value={name} onChange={(e) => user(e.target.value)}>
-            {["curator", "examiner", "historian"].map((n) => (
-              <option key={n}>{n}</option>
+          <select value={role} onChange={(e) => set(e.target.value)}>
+            {["curator", "examiner", "historian"].map((x) => (
+              <option value={x} key={x}>
+                {x}
+              </option>
             ))}
           </select>
         </label>
         <label>
           Password
           <input
-            required
             type="password"
-            value={password}
-            onChange={(e) => pass(e.target.value)}
+            autoComplete="current-password"
+            required
+            value={pw}
+            onChange={(e) => write(e.target.value)}
           />
         </label>
-        <button>Sign in</button>
+        <button className="primary w-100">Sign in</button>
         <p role="alert">{error}</p>
       </form>
     </main>
   );
 }
-const fact = (r) =>
-  r.kind === "upper"
-    ? r.a + " in Dawn"
-    : r.kind === "turned"
-      ? r.a + " turned"
-      : r.a + (r.kind === "same" ? " with " : " precedes ") + r.b;
 function Finding({ f }) {
   return (
-    <section className="metrics">
-      <div>
-        <small>Archive finding</small>
-        <strong>{f.verdict}</strong>
-      </div>
-      <div>
-        <small>Reconstructions</small>
-        <strong>{f.total}</strong>
-      </div>
-      <div>
-        <small>Denied / affirmed</small>
-        <strong>
-          {f.negative} / {f.positive}
-        </strong>
-      </div>
-      <div>
-        <small>Weight for denial</small>
-        <strong>{f.confidence == null ? "—" : pct(f.confidence)}</strong>
-      </div>
+    <div className="stats">
+      {[
+        ["Finding", f.verdict],
+        ["Physical", f.total],
+        ["Text pairs", f.transcriptions],
+        ["Deny / affirm", f.negative + " / " + f.positive],
+        ["Opposing pairs", f.pairs],
+        ["Denial weight", pct(f.confidence)],
+      ].map(([k, v]) => (
+        <div key={k}>
+          <small>{k}</small>
+          <strong>{v}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+function Proof({ f }) {
+  return (
+    <section className="paper">
+      <small>
+        {f.verdict === "Disputed" ? "Opposing accounts" : "Minimum evidence"}
+      </small>
+      <h3>{f.verdict}</h3>
+      <p>{f.label}</p>
+      {[
+        ["Basis", f.proof],
+        ["Withdraw to restore", f.withdrawal],
+      ].map(
+        ([name, v]) =>
+          v && (
+            <p key={name}>
+              <b>{name}</b> ·{" "}
+              {v.ids === null
+                ? "Opening conflict cannot be repaired"
+                : v.ids.join(", ") || "Opening rules alone"}
+              <br />
+              Subsets checked{" "}
+              {v.tried.map((n, i) => "size " + i + " × " + n).join(" · ")}
+            </p>
+          ),
+      )}
+      {f.withdrawal && (
+        <p>
+          One set establishes inconsistency. The other removes enough evidence
+          to admit a witness. Resources stay spent.
+        </p>
+      )}
+      {f.verdict === "Disputed" && (
+        <details>
+          <summary>Seam differences · denial minus affirmation</summary>
+          {f.differences.map(([k, n]) => (
+            <div key={k}>
+              {k} · {n.toFixed(5)}
+            </div>
+          ))}
+          <p>
+            Log contributions share strips. Relative weights cannot establish a
+            fact.
+          </p>
+        </details>
+      )}
     </section>
   );
 }
-function Witness({ code }) {
-  const { s, path, run } = useContext(Folio);
-  const [item, show] = useState(null);
+function Witness({ code, against, focus }) {
+  const { url, run, c } = useDesk(),
+    [w, show] = useState(null);
   useEffect(() => {
-    if (!code) {
-      show(null);
-      return;
-    }
-    run(async () => show(await api(path + "/check", { key: code })));
-  }, [code, s.version]);
-  if (!item) return null;
+    let alive = true;
+    show(null);
+    if (code)
+      run(async () => {
+        const data = await api(url("/check"), { key: code });
+        if (alive) show(data);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [code, url("/check")]);
+  if (!w) return null;
+  const other = against && against.split("/").map((x) => x.split("."));
   return (
-    <div className="paper">
-      {item.lines.map((text, i) => (
-        <div key={i}>
-          <small>
-            {i ? "Dusk" : "Dawn"} · {item.names[i].join("  ")}
-          </small>
-          <h3>{text}</h3>
+    <section className="paper">
+      <div className="line">
+        <small>{w.denied ? "Denial" : "Affirmation"}</small>
+        <span>log score {w.score.toFixed(5)}</span>
+      </div>
+      {w.names.map((line, r) => (
+        <div key={r}>
+          <h3>{r ? "Dusk" : "Dawn"}</h3>
+          <p>{w.lines[r]}</p>
+          <div className="strips">
+            {line.map((v, i) => {
+              const t = c.fragments.find((t) => t.id === v.slice(0, -1)),
+                diff = other && other[r][i] !== v;
+              return (
+                <button
+                  key={v}
+                  className={diff ? "diff" : ""}
+                  onClick={() => focus(t.id)}
+                >
+                  <b>
+                    {v} {diff ? "Δ" : ""}
+                  </b>
+                  {t.words}
+                  <code>
+                    {v.endsWith("-")
+                      ? [...t.marks].reverse().join("")
+                      : t.marks}
+                  </code>
+                </button>
+              );
+            })}
+          </div>
         </div>
       ))}
       <details>
-        <summary>Seam record / {item.score.toFixed(4)}</summary>
-        <p>Disagrees with {item.rejected.join(", ") || "no boxes"}</p>
+        <summary>
+          Seams, disputed boxes ({w.rejected.length}) and answers
+        </summary>
+        {w.boxes.map((b) => (
+          <p key={b.box}>
+            {b.box} ·{" "}
+            {b.cards
+              .map((t) => fact(t) + " recorded " + (t.yes ? "yes" : "no"))
+              .join(", ")}
+          </p>
+        ))}
+        <p>
+          {Object.entries(w.answers)
+            .map(([k, v]) => k + " " + v)
+            .join(" · ")}
+        </p>
         <table>
           <thead>
             <tr>
-              <th>Seam</th>
-              <th>Ink</th>
-              <th>Fibres</th>
-              <th>Gap</th>
-              <th>Fit</th>
+              {["Seam", "Ink", "Fibres", "Gap", "Fit"].map((x) => (
+                <th key={x}>{x}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {item.seams.map((e) => (
+            {w.seams.map((e) => (
               <tr key={e.from}>
                 <td>
                   {e.from} → {e.to}
@@ -177,410 +295,699 @@ function Witness({ code }) {
           </tbody>
         </table>
       </details>
-    </div>
+    </section>
   );
 }
 function Table() {
-  const { c, s, run, path } = useContext(Folio);
-  const f = s.finding,
-    pinned = useSelector((v) => v),
+  const { s, c, url, run } = useDesk(),
+    f = s.finding;
+  const pinned = useSelector((s) => s),
     dispatch = useDispatch();
-  const [draft, edit] = useState(""),
-    [notice, report] = useState("");
   const choices = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          [...f.candidates.map((t) => t.key), f.contrast].filter(Boolean),
-        ),
+    () => [
+      ...new Set(
+        [...f.candidates.map((x) => x.key), f.contrast].filter(Boolean),
       ),
+    ],
     [f],
   );
+  const [code, set] = useState(choices[0] || ""),
+    [id, focus] = useState("Q"),
+    [draft, edit] = useState(choices[0] || ""),
+    [result, report] = useState(""),
+    [index, pick] = useState(0);
+  const t = c.fragments.find((x) => x.id === id),
+    tokens = draft.split(/[./]/);
+  const change = (arr) => {
+    edit(
+      arr.slice(0, c.length).join(".") + "/" + arr.slice(c.length).join("."),
+    );
+    report("");
+  };
+  const choose = (x) => {
+    set(x);
+    edit(x);
+    report("");
+  };
   return (
-    <>
-      <Finding f={f} />
-      <div className="row g-4">
-        <section className="col-lg-7">
+    <div className="columns">
+      <div>
+        <div className="line">
           <h2>Reading table</h2>
-          {choices.length > 0 && (
-            <>
+          {f.contrast && (
+            <button
+              onClick={() => {
+                dispatch(pins.actions.set(f.affirmation));
+                choose(f.denial);
+              }}
+            >
+              Compare opposites
+            </button>
+          )}
+        </div>
+        {choices.length > 0 && (
+          <>
+            <label>
+              Ranked physical readings
+              <select value={code} onChange={(e) => choose(e.target.value)}>
+                {[...new Set([...choices, code])].map((x, i) => (
+                  <option key={x} value={x}>
+                    {f.candidates[i]
+                      ? "#" + (i + 1) + " · " + f.candidates[i].score.toFixed(4)
+                      : "Witness"}{" "}
+                    · {x}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Witness code={code} against={pinned} focus={focus} />
+            <button
+              onClick={() => dispatch(pins.actions.set(pinned ? "" : code))}
+            >
+              {pinned ? "Clear pin" : "Pin reading"}
+            </button>
+            {pinned && (
+              <>
+                <h3>Pinned witness · Δ changed position</h3>
+                <Witness code={pinned} against={code} focus={focus} />
+              </>
+            )}
+          </>
+        )}
+        <section>
+          <h3>Manual reconstruction</h3>
+          <label>
+            Physical key
+            <input
+              value={draft}
+              onChange={(e) => {
+                edit(e.target.value);
+                report("");
+              }}
+            />
+          </label>
+          {tokens.length === 2 * c.length && (
+            <div className="line">
               <label>
-                Candidate
-                <select value={draft} onChange={(e) => edit(e.target.value)}>
-                  <option value="">Choose a reconstruction</option>
-                  {choices.map((v) => (
-                    <option key={v}>{v}</option>
+                Position
+                <select
+                  value={index}
+                  onChange={(e) => pick(Number(e.target.value))}
+                >
+                  {tokens.map((x, i) => (
+                    <option key={i} value={i}>
+                      {i < c.length ? "Dawn" : "Dusk"} {i % c.length} · {x}
+                    </option>
                   ))}
                 </select>
               </label>
-              <Witness code={draft || choices[0]} />
-              <button
-                onClick={() =>
-                  dispatch(selection.actions.set([draft || choices[0]]))
-                }
-              >
-                Pin reading
-              </button>
-              {f.contrast && (
-                <button onClick={() => edit(f.contrast)}>
-                  Opposing reading
-                </button>
-              )}
-              {pinned[0] && (
-                <>
-                  <h3>Pinned comparison</h3>
-                  <Witness code={pinned[0]} />
-                </>
-              )}
-            </>
-          )}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              run(async () => {
-                const data = await api(path + "/check", {
-                  key: e.target.order.value,
-                });
-                report(data?.key ? "Admitted" : "Not admitted");
-                if (data?.key) edit(data.key);
-              });
-            }}
-          >
-            <label>
-              Manual order
-              <input name="order" placeholder="A+.Q+…/B+.W+…" required />
-            </label>
-            <button>Check order</button> {notice}
-          </form>
-        </section>
-        <aside className="col-lg-5">
-          <h2>Fragment tray</h2>
-          <div className="tray">
-            {c.fragments.map((t) => (
-              <div key={t.id}>
-                <small>
-                  {t.id} / {t.marks} {t.turn ? "↻" : ""}
-                </small>
-                <span>{t.words}</span>
-              </div>
-            ))}
-          </div>
-          <h3>Archive cards</h3>
-          {c.cards.map((r, i) => (
-            <p key={i}>
-              <b>{r.box}</b> · {fact(r)} / {r.yes ? "yes" : "no"}
-            </p>
-          ))}
-        </aside>
-      </div>
-    </>
-  );
-}
-function Lab() {
-  const { s, c, path, role, send, run } = useContext(Folio);
-  const [guide, save] = useState(null);
-  useEffect(() => {
-    if (s.phase === "Study") run(async () => save(await api(path + "/plan")));
-    else save(null);
-  }, [s.version]);
-  return (
-    <>
-      <Finding f={s.finding} />
-      <div className="row g-4">
-        <section className="col-lg-7">
-          <h2>Conservation desk</h2>
-          {role === "curator" && s.phase === "Sealed" && (
-            <button onClick={() => send({ action: "open" })}>
-              Open collection
-            </button>
-          )}
-          {role === "curator" && s.phase === "Study" && (
-            <button onClick={() => send({ action: "submit" })}>
-              Submit for review
-            </button>
-          )}
-          {role === "historian" && s.phase === "Review" && (
-            <button onClick={() => send({ action: "publish" })}>
-              Publish finding
-            </button>
-          )}
-          {s.pending && (
-            <div className="paper">
-              <h3>Pending · {s.pending}</h3>
-              {role === "examiner" &&
-                ["yes", "no", "blank"].map((answer) => (
-                  <button
-                    key={answer}
-                    onClick={() =>
-                      send({ action: "record", test: s.pending, answer })
-                    }
-                  >
-                    Record {answer}
-                  </button>
-                ))}
-            </div>
-          )}
-          <table>
-            <thead>
-              <tr>
-                <th>Test</th>
-                <th>Question</th>
-                <th>Sites</th>
-                <th>Cost</th>
-                <th>Result</th>
-              </tr>
-            </thead>
-            <tbody>
-              {c.tests.map((t) => (
-                <tr key={t.id}>
-                  <td>{t.id}</td>
-                  <td>{fact(t)}</td>
-                  <td>{t.patches.join(", ")}</td>
-                  <td>{t.cost}</td>
-                  <td>
-                    {s.readings.find((r) => r.test === t.id)?.answer || "—"}
-                    {s.phase === "Study" &&
-                      role === "curator" &&
-                      s.available.includes(t.id) && (
-                        <button
-                          onClick={() =>
-                            send({ action: "authorise", test: t.id })
-                          }
-                        >
-                          Use {t.id}
-                        </button>
-                      )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {role === "examiner" &&
-            s.phase === "Study" &&
-            s.readings.length > 0 && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const d = new FormData(e.target);
-                  send({
-                    action: "revise",
-                    ...Object.fromEntries(d.entries()),
-                  });
-                }}
-              >
-                <h3>Transcript revision</h3>
-                <select aria-label="Reading" name="test">
-                  {s.readings.map((r) => (
-                    <option key={r.test}>{r.test}</option>
+              <label>
+                Exchange with
+                <select
+                  value=""
+                  onChange={(e) => {
+                    let j = Number(e.target.value),
+                      a = [...tokens];
+                    [a[index], a[j]] = [a[j], a[index]];
+                    change(a);
+                  }}
+                >
+                  <option disabled value="">
+                    Move strip
+                  </option>
+                  {tokens.map((x, i) => (
+                    <option key={i} value={i}>
+                      {x}
+                    </option>
                   ))}
                 </select>
-                <select aria-label="Answer" name="answer">
-                  <option>yes</option>
-                  <option>no</option>
-                </select>
-                <input
-                  aria-label="Reason"
-                  name="reason"
-                  required
-                  placeholder="Reason"
-                />
-                <button>Revise</button>
-              </form>
-            )}
+              </label>
+              <button
+                disabled={
+                  !c.fragments.find((t) => t.id === tokens[index]?.slice(0, -1))
+                    ?.turn
+                }
+                onClick={() => {
+                  const a = [...tokens];
+                  a[index] =
+                    a[index].slice(0, -1) +
+                    (a[index].endsWith("+") ? "-" : "+");
+                  change(a);
+                }}
+              >
+                Reverse
+              </button>
+            </div>
+          )}
+          <button
+            className="primary"
+            disabled={!draft}
+            onClick={() =>
+              run(async () => {
+                report("");
+                const w = await api(url("/check"), { key: draft });
+                set(w.key);
+                report("Admitted");
+              })
+            }
+          >
+            Check order
+          </button>{" "}
+          <span role="status">{result}</span>
         </section>
-        <aside className="col-lg-5">
-          <h2>Inspection study</h2>
-          {guide && <p>{guide.states} states examined</p>}
-          {guide?.choices.map((t) => (
-            <details key={t.id}>
-              <summary>
-                {t.id} · worst {t.worst} pairs
-              </summary>
-              {t.branches.map((b) => (
-                <p key={b.answer}>
-                  {b.answer} / {b.size} readings / {b.pairs} terminal pairs
-                </p>
-              ))}
-            </details>
-          ))}
-        </aside>
       </div>
-    </>
+      <aside>
+        <h2>Fragment tray</h2>
+        <section>
+          <div className="tray">
+            {c.fragments.map((v) => (
+              <button
+                key={v.id}
+                aria-pressed={v === t}
+                onClick={() => focus(v.id)}
+              >
+                <b>{v.id}</b> {v.words}
+              </button>
+            ))}
+          </div>
+          <h3>
+            {id} · {t.words}
+          </h3>
+          <p>
+            Edges {t.marks} · slots {t.slots.join(", ")} ·{" "}
+            {t.turn ? "reversible" : "fixed"}
+            <br />
+            Ink {t.ink} · fibres {t.fibres} · level {t.level}
+          </p>
+          {[...c.cards, ...c.tests]
+            .filter((x) => x.a === id || x.b === id)
+            .map((x, i) => (
+              <div key={i}>
+                {x.box || x.id} · {fact(x)} ·{" "}
+                {x.box
+                  ? x.yes
+                    ? "yes"
+                    : "no"
+                  : s.readings.find((r) => r.test === x.id)?.answer || "unread"}
+              </div>
+            ))}
+        </section>
+        <Proof f={f} />
+      </aside>
+    </div>
+  );
+}
+function Correction({ readings, send }) {
+  const [test, set] = useState(readings[0].test),
+    [reason, write] = useState("");
+  const r = readings.find((t) => t.test === test),
+    answer = r.answer === "yes" ? "no" : "yes";
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        send({ action: "revise", test, answer, reason });
+      }}
+    >
+      <h3>Correct a transcript</h3>
+      <label>
+        Inspection
+        <select value={test} onChange={(e) => set(e.target.value)}>
+          {readings.map((x) => (
+            <option key={x.test}>{x.test}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Reason
+        <input
+          required
+          maxLength={400}
+          value={reason}
+          onChange={(e) => write(e.target.value)}
+        />
+      </label>
+      <button disabled={!reason.trim()}>
+        Revise {r.answer} to {answer}
+      </button>
+    </form>
+  );
+}
+function Branches({ items }) {
+  return items.map((t) => (
+    <details key={t.id}>
+      <summary>
+        {t.id} · {t.worst} worst · {t.mean.toFixed(3)} mean ·{" "}
+        {t.cost.toFixed(3)} cost
+      </summary>
+      {t.branches.map((b) => (
+        <div className="branch" key={b.answer}>
+          <b>
+            {b.answer} · {pct(b.p)}
+          </b>{" "}
+          · {b.size} layouts · {b.credits} credits · next {b.next}
+          {b.choices && <Branches items={b.choices} />}
+        </div>
+      ))}
+    </details>
+  ));
+}
+function Lab() {
+  const { s, c, url, run, send, role, locked } = useDesk(),
+    [plan, set] = useState(null);
+  const active = s.readings.filter((r) => r.answer !== "blank"),
+    blank = active.length !== s.readings.length;
+  useEffect(() => {
+    run(async () => set(await api(url("/plan"))));
+  }, [s.version]);
+  return (
+    <div className="columns">
+      <div>
+        <h2>Conservation desk</h2>
+        <section>
+          <p>
+            <b>{s.budget} credits</b> · blank {blank ? "used" : "available"}
+            <br />
+            Free patches · {s.unused.join(", ") || "none"}
+            <br />
+            Spent · {s.consumed.join(", ") || "none"}
+          </p>
+          {s.pending && <h3>Pending · {s.pending}</h3>}
+          {!locked && (
+            <>
+              {role === "curator" && s.phase === "Sealed" && (
+                <button
+                  className="primary"
+                  onClick={() => send({ action: "open" })}
+                >
+                  Open collection
+                </button>
+              )}
+              {role === "curator" && s.phase === "Study" && (
+                <button onClick={() => send({ action: "submit" })}>
+                  Submit for review
+                </button>
+              )}
+              {role === "historian" && s.phase === "Review" && (
+                <button
+                  className="primary"
+                  onClick={() => send({ action: "publish" })}
+                >
+                  Publish finding
+                </button>
+              )}
+              {role === "examiner" &&
+                s.pending &&
+                (blank ? ["yes", "no"] : ["yes", "no", "blank"]).map(
+                  (answer) => (
+                    <button
+                      key={answer}
+                      onClick={() =>
+                        send({ action: "record", test: s.pending, answer })
+                      }
+                    >
+                      Record {answer}
+                    </button>
+                  ),
+                )}
+              {role === "examiner" &&
+                s.phase === "Study" &&
+                !!active.length && <Correction readings={active} send={send} />}
+            </>
+          )}
+        </section>
+        <section>
+          {c.tests.map((t) => (
+            <div className="test" key={t.id}>
+              <b>{t.id}</b>
+              <div>
+                {fact(t)}
+                <br />
+                <span>
+                  {t.cost} cr · {t.patches.join(" + ")}
+                </span>
+              </div>
+              {s.available.includes(t.id) &&
+              s.phase === "Study" &&
+              role === "curator" &&
+              !locked ? (
+                <button
+                  onClick={() => send({ action: "authorise", test: t.id })}
+                >
+                  Use {t.id}
+                </button>
+              ) : (
+                <b>
+                  {s.readings.find((r) => r.test === t.id)?.answer ||
+                    (s.pending === t.id
+                      ? "Pending"
+                      : s.available.includes(t.id)
+                        ? "Available"
+                        : "Locked")}
+                </b>
+              )}
+            </div>
+          ))}
+        </section>
+      </div>
+      <aside>
+        <h2>Inspection policy</h2>
+        <section>
+          {plan ? (
+            <>
+              <small>Preferred decision</small>
+              <h2>{plan.choices[0]?.id || plan.reason}</h2>
+              <p>{plan.states} states · lower is better</p>
+              <Branches items={plan.choices} />
+            </>
+          ) : (
+            "Evaluating…"
+          )}
+        </section>
+        <Proof f={s.finding} />
+      </aside>
+    </div>
   );
 }
 function Archive() {
-  const { s, id, path, run } = useContext(Folio);
-  const [past, set] = useState(null),
-    [events, list] = useState([]),
-    [preview, show] = useState(null);
+  const { s, id, url, path, run, go, c } = useDesk(),
+    [events, set] = useState(null),
+    [preview, show] = useState(null),
+    [allow, change] = useState(c.allowance);
   useEffect(() => {
-    run(async () => list(await api(path + "/events")));
+    run(async () => set(await api(path + "/events")));
   }, [s.version]);
-  const v = past || s;
+  const compare = (q) =>
+    run(async () => show(await api(url("/analysis") + "&" + q)));
+  const bundle = events && {
+    id,
+    source: s.source,
+    events: events.filter((e) => e.version <= s.version),
+    state: s,
+  };
   return (
-    <>
-      <h2>Ledger · version {v.version}</h2>
-      <button
-        onClick={() => {
-          set(null);
-          show(null);
-        }}
-      >
-        Return to live
-      </button>
-      <a
-        download={id + ".json"}
-        href={
-          "data:application/json;charset=utf-8," +
-          encodeURIComponent(JSON.stringify(events, null, 2))
-        }
-      >
-        Export journal
-      </a>
-      <button onClick={() => window.print()}>Print finding</button>
-      <Finding f={v.finding} />
-      <div className="row g-4">
-        <section className="col-md-6">
-          <h3>Commands</h3>
-          {events.map((e) => (
-            <div key={e.seq}>
+    <div className="columns">
+      <div>
+        <div className="line">
+          <h2>Journal · v{s.version}</h2>
+          <button onClick={() => window.print()}>Print finding</button>
+        </div>
+        <Proof f={s.finding} />
+        {bundle && (
+          <a
+            className="button"
+            download={id + "-v" + s.version + ".json"}
+            href={
+              "data:application/json;charset=utf-8," +
+              encodeURIComponent(JSON.stringify(bundle))
+            }
+          >
+            Export evidence
+          </a>
+        )}
+        <section>
+          <button onClick={() => go(0)}>v0 · Sealed</button>{" "}
+          <button onClick={() => go()}>Live version</button>
+          {events?.map((e) => (
+            <div className="event" key={e.version}>
               <button
-                onClick={() =>
-                  run(async () => {
-                    set(await api(path + "?at=" + e.version));
-                    show(null);
-                  })
-                }
+                aria-pressed={s.version === e.version}
+                onClick={() => go(e.version)}
               >
                 v{e.version}
-              </button>{" "}
-              {e.actor} / {e.command.action} {e.command.test} {e.command.answer}{" "}
-              {e.command.reason}
+              </button>
+              <div>
+                <b>{e.actor}</b> · {e.command.action} {e.command.test}{" "}
+                {e.command.answer}
+                {e.command.reason && (
+                  <p>Correction reason · {e.command.reason}</p>
+                )}
+                {e.command.test &&
+                  ["record", "revise"].includes(e.command.action) &&
+                  events.find(
+                    (x) =>
+                      x.version > e.version &&
+                      x.command.test === e.command.test &&
+                      x.command.action === "revise",
+                  ) && <b> · Superseded</b>}
+                <div>
+                  {e.snapshot.phase} · {e.at}
+                </div>
+                <code>{e.requestId}</code>
+              </div>
             </div>
           ))}
         </section>
-        <section className="col-md-6">
-          <h3>Reading history</h3>
-          {v.readings.map((r) => (
+      </div>
+      <aside>
+        <h2>Research copy</h2>
+        <section>
+          <p>Compare without refunding resources or changing the journal.</p>
+          {s.readings.map((r) => (
             <p key={r.test}>
-              {r.test} · {r.answer} · rev {r.revision}
-              <button
-                onClick={() =>
-                  run(async () =>
-                    show(
-                      await api(
-                        path + "/analysis?at=" + v.version + "&omit=" + r.test,
-                      ),
-                    ),
-                  )
-                }
-              >
-                Preview without {r.test}
+              {r.test} · {r.answer} · rev {r.revision}{" "}
+              <button onClick={() => compare("omit=" + r.test)}>
+                Omit {r.test}
               </button>
             </p>
           ))}
+          <label>
+            Box allowance
+            <input
+              type="number"
+              min="0"
+              max="12"
+              value={allow}
+              onChange={(e) => change(e.target.value)}
+            />
+          </label>
+          <button onClick={() => compare("allowance=" + allow)}>
+            Test allowance
+          </button>{" "}
+          <button onClick={() => compare("model=constant")}>
+            Constant model
+          </button>
           {preview && (
             <>
-              <h3>Temporary comparison</h3>
+              <h3>Temporary result</h3>
               <Finding f={preview} />
+              {preview.candidates.slice(0, 5).map((x) => (
+                <p key={x.key}>
+                  {x.key} · {x.score.toFixed(4)}
+                </p>
+              ))}
             </>
           )}
         </section>
-      </div>
+      </aside>
+    </div>
+  );
+}
+function useFolio(path, cut) {
+  const [s, set] = useState(),
+    [error, fail] = useState(""),
+    generation = useRef(0);
+  async function refresh() {
+    const n = ++generation.current;
+    try {
+      const data = await api(path + (cut == null ? "" : "?at=" + cut));
+      if (n === generation.current) {
+        set((old) => (old?.version === data.version ? old : data));
+        fail("");
+      }
+    } catch (e) {
+      if (n === generation.current)
+        fail(e.status ? "Rejected · " + e.message : "Disconnected · retrying");
+    }
+  }
+  useEffect(() => {
+    refresh();
+    const t = setInterval(() => {
+      if (cut == null || !generation.current) refresh();
+    }, 4000);
+    return () => {
+      clearInterval(t);
+      generation.current++;
+    };
+  }, [path, cut]);
+  return { s, error, refresh };
+}
+function Desk({ id, cut, role, logout }) {
+  const path = "api/folio/" + id,
+    { s, error, refresh } = useFolio(path, cut),
+    [msg, note] = useState(""),
+    [busy, wait] = useState(false),
+    [pending, retry] = useState(null),
+    [name, edit] = useState(id);
+  const [, params] = useSearchParams(),
+    where = useLocation();
+  const go = (at) => params({ id, ...(at == null ? {} : { at }) });
+  const run = async (fn) => {
+    try {
+      await fn();
+    } catch (e) {
+      note("Rejected · " + e.message);
+    }
+  };
+  async function send(body) {
+    if (busy) return;
+    const cmd = body.key
+      ? body
+      : { ...body, version: s.version, key: crypto.randomUUID() };
+    wait(true);
+    note("Pending · waiting for confirmation");
+    try {
+      const v = await api(path, cmd);
+      note("Accepted · v" + v.version + " · " + cmd.action);
+      retry(null);
+    } catch (e) {
+      retry(e.status && e.status < 500 ? null : cmd);
+      note(
+        e.status ? "Rejected · " + e.message : "Disconnected · result unknown",
+      );
+    } finally {
+      wait(false);
+      refresh();
+    }
+  }
+  const url = (suffix) => path + suffix + "?at=" + s.version;
+  const link = (route) =>
+    route + "?id=" + id + (cut == null ? "" : "&at=" + cut);
+  return (
+    <>
+      <header>
+        <div className="wrap line">
+          <div className="brand">
+            <Seal />
+            Palimpsest
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              params({ id: name });
+            }}
+          >
+            <input
+              aria-label="Folio"
+              pattern="[a-z0-9\\-]{1,40}"
+              required
+              value={name}
+              onChange={(e) => edit(e.target.value)}
+            />
+            <button>Load</button>
+          </form>
+          <span>
+            {role} <button onClick={logout}>Sign out</button>
+          </span>
+        </div>
+      </header>
+      <main className="wrap">
+        <div className="line title">
+          <div>
+            <small>
+              Royal Archive / {id} / v{s?.version ?? "…"} ·{" "}
+              {cut == null ? "Live" : "Historical"}
+            </small>
+            <h1>{s?.source.collection.name || "Reading the archive…"}</h1>
+          </div>
+          {s && (
+            <b className="badgeText">
+              {s.phase} · {s.budget} credits
+            </b>
+          )}
+        </div>
+        <nav>
+          {[
+            ["/", "Reading table"],
+            ["/lab", "Inspections"],
+            ["/ledger", "Journal"],
+          ].map(([route, label]) => (
+            <NavLink end to={link(route)} key={route}>
+              {label}
+            </NavLink>
+          ))}
+          {cut != null && <button onClick={() => go()}>Live</button>}
+        </nav>
+        {(error || msg) && (
+          <div role="status" className="notice">
+            {error || msg}{" "}
+            <button
+              onClick={() => {
+                note("");
+                refresh();
+              }}
+            >
+              Refresh
+            </button>
+            {pending && (
+              <button onClick={() => send(pending)}>Retry same command</button>
+            )}
+          </div>
+        )}
+        {s && (
+          <Folio.Provider
+            value={{
+              s,
+              id,
+              c: s.source.collection,
+              path,
+              url,
+              role,
+              send,
+              run,
+              go,
+              locked: cut != null || busy || !!error || !!pending,
+            }}
+          >
+            <Finding f={s.finding} />
+            <Routes key={s.version}>
+              <Route path="/" element={<Table />} />
+              <Route path="/lab" element={<Lab />} />
+              <Route path="/ledger" element={<Archive />} />
+            </Routes>
+            <footer>
+              {s.modelVersion} · model {s.modelRevision.slice(0, 12)} ·
+              collection {s.collectionRevision.slice(0, 12)} · {id} / v
+              {s.version}
+            </footer>
+          </Folio.Provider>
+        )}
+      </main>
     </>
   );
 }
-function Desk({ role, logout }) {
-  const [id, open] = useState(localStorage.folio || "citadel"),
-    [c, save] = useState(null),
-    [msg, note] = useState("");
-  const { folio: s, set, error, refresh } = useFolio(id);
-  const path = "api/folio/" + id;
-  const run = async (fn) => {
-    try {
-      note("");
-      await fn();
-    } catch (e) {
-      note(e.message);
-    }
-  };
-  useEffect(() => {
-    run(async () => save(await api("api/collection")));
-  }, []);
-  const send = (body) =>
-    run(async () =>
-      set(
-        await api(path, {
-          ...body,
-          version: s.version,
-          key: crypto.randomUUID(),
-        }),
-      ),
-    );
-  return (
-    <main className="container py-4">
-      <header>
-        <b>PALIMPSEST / {role}</b>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            localStorage.folio = e.target.folio.value;
-            open(localStorage.folio);
-            store.dispatch(selection.actions.set([]));
-          }}
-        >
-          <input
-            name="folio"
-            aria-label="Folio"
-            defaultValue={id}
-            pattern="[a-z0-9\\-]{1,40}"
-            required
-          />
-          <button>Load</button>
-        </form>
-        <button onClick={logout}>Sign out</button>
-      </header>
-      <nav>
-        <NavLink to="/">Reconstructions</NavLink>
-        <NavLink to="/lab">Inspections</NavLink>
-        <NavLink to="/ledger">Ledger</NavLink>
-      </nav>
-      {(msg || error) && (
-        <p role="alert">
-          {msg || error}
-          <button onClick={refresh}>Refresh</button>
-        </p>
-      )}
-      {s && c ? (
-        <Folio.Provider value={{ s, c, path, id, run, send, role }}>
-          <p>
-            {c.name} / {id} / {s.phase} / v{s.version} · {s.budget} credits left
-          </p>
-          <Routes key={id}>
-            <Route path="/" element={<Table />} />
-            <Route path="/lab" element={<Lab />} />
-            <Route path="/ledger" element={<Archive />} />
-          </Routes>
-        </Folio.Provider>
-      ) : (
-        <p>Reading the archive…</p>
-      )}
-    </main>
-  );
-}
 function App() {
-  const [role, enter] = useState(sessionStorage.role);
-  return role ? (
+  const [role, enter] = useState(sessionStorage.role),
+    [expired, expire] = useState(false),
+    [q] = useSearchParams();
+  const id = q.get("id") || "citadel",
+    cut = q.get("at");
+  function logout(late) {
+    sessionStorage.removeItem("role");
+    sessionStorage.removeItem("token");
+    store.dispatch(pins.actions.set(""));
+    enter("");
+    expire(late);
+  }
+  useEffect(() => {
+    const f = () => logout(true);
+    window.addEventListener("expired", f);
+    return () => window.removeEventListener("expired", f);
+  }, []);
+  useEffect(() => {
+    store.dispatch(pins.actions.set(""));
+  }, [id, cut]);
+  if (!role) return <Login enter={enter} expired={expired} />;
+  if (!/^[a-z0-9-]{1,40}$/.test(id) || (cut != null && !/^\d+$/.test(cut)))
+    return <a href="#/">Invalid folio · Return</a>;
+  return (
     <Desk
+      key={id + ":" + cut}
+      id={id}
+      cut={cut}
       role={role}
-      logout={() => {
-        sessionStorage.clear();
-        store.dispatch(selection.actions.set([]));
-        enter("");
-      }}
+      logout={() => logout(false)}
     />
-  ) : (
-    <Login enter={enter} />
   );
 }
 createRoot(document.getElementById("root")).render(

@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: no token
+ok 1 - no token
+  ---
+  duration_ms: 883.588416
+  type: 'test'
+  ...
+# Subtest: wrong desk
+ok 2 - wrong desk
+  ---
+  duration_ms: 36.303197
+  type: 'test'
+  ...
+# Subtest: unknown field
+ok 3 - unknown field
+  ---
+  duration_ms: 13.125941
+  type: 'test'
+  ...
+# Subtest: irrelevant field
+ok 4 - irrelevant field
+  ---
+  duration_ms: 17.730987
+  type: 'test'
+  ...
+# Subtest: bad version
+ok 5 - bad version
+  ---
+  duration_ms: 15.928704
+  type: 'test'
+  ...
+# Subtest: missing publication
+ok 6 - missing publication
+  ---
+  duration_ms: 21.954947
+  type: 'test'
+  ...
+# Subtest: legitimate open
+ok 7 - legitimate open
+  ---
+  duration_ms: 44.086084
+  type: 'test'
+  ...
+# Subtest: stale write
+ok 8 - stale write
+  ---
+  duration_ms: 25.202299
+  type: 'test'
+  ...
+# Subtest: replica authorises
+ok 9 - replica authorises
+  ---
+  duration_ms: 94.878233
+  type: 'test'
+  ...
+# Subtest: reused key changed input
+ok 10 - reused key changed input
+  ---
+  duration_ms: 23.215853
+  type: 'test'
+  ...
+# Subtest: original response survives advancement
+ok 11 - original response survives advancement
+  ---
+  duration_ms: 21.585534
+  type: 'test'
+  ...
+# Subtest: history and live stay isolated
+ok 12 - history and live stay isolated
+  ---
+  duration_ms: 54.444406
+  type: 'test'
+  ...
+# Subtest: journal retains exactly two accepts
+ok 13 - journal retains exactly two accepts
+  ---
+  duration_ms: 9.079363
+  type: 'test'
+  ...
+# Subtest: simultaneous opening different keys
+ok 14 - simultaneous opening different keys
+  ---
+  duration_ms: 40.338978
+  type: 'test'
+  ...
+# Subtest: parallel retries commit once
+ok 15 - parallel retries commit once
+  ---
+  duration_ms: 58.509532
+  type: 'test'
+  ...
+# Subtest: runtime probability agrees
+ok 16 - runtime probability agrees
+  ---
+  duration_ms: 349.36569
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2009.836169
