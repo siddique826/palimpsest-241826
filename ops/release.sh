@@ -1,20 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "${IMAGE:?provide an immutable image reference}"
-: "${RELEASE_DIR:?private path on release host}"
-mkdir -p "$RELEASE_DIR"
-cp "$RELEASE_DIR/.env" .env
+: "${IMAGE:?use a digest}"
+: "${RELEASE_DIR:?private deployment directory}"
+: "${REVISION:?approved sha}"
+[[ "$IMAGE" == *@sha256:* ]]
+test -f "$RELEASE_DIR/.env"
 previous=$(cat "$RELEASE_DIR/active" 2>/dev/null || true)
-launch() {
-  IMAGE="$1" docker compose -p palimpsest up -d --no-build --wait --wait-timeout 150 || return 1
-  docker compose -p palimpsest exec -T edge nginx -s reload || return 1
-  curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/health || return 1
-  BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs || return 1
+export COMPOSE_PROJECT_NAME="palimpsest-${STAGE:-stage}"
+dc(){ docker compose --env-file "$RELEASE_DIR/.env" "$@"; }
+launch(){
+ export IMAGE="$1"
+ dc up --no-build -d --wait --wait-timeout 150 || return 1
+ dc exec -T edge nginx -s reload || return 1
+ local result
+ result=$(curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/health) || return 1
+ echo "$result"
+ [[ "$result" == *"\"release\":\"$2\""* ]] || return 1
+ BASE_URL=http://127.0.0.1:8080 node --env-file="$RELEASE_DIR/.env" scripts/rehearsal.cjs || return 1
 }
 docker pull "$IMAGE"
-if launch "$IMAGE"; then
-  printf '%s\n' "$IMAGE" > "$RELEASE_DIR/active"
+dc up -d --wait db
+dc exec -T db psql -v ON_ERROR_STOP=1 -U evidence -d evidence <ops/002_history.sql
+if launch "$IMAGE" "$REVISION"; then
+ printf '%s %s\n' "$IMAGE" "$REVISION" > "$RELEASE_DIR/active"
 else
-  if [ -n "$previous" ]; then launch "$previous"; fi
-  exit 1
+ if [[ -n "$previous" ]]; then read -r old sha <<<"$previous"; launch "$old" "$sha"; fi
+ exit 1
 fi

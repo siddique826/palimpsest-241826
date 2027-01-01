@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "tsc && vite build web --outDir ../public --emptyOutDir",
-    "start": "node dist/main.js",
+    "start": "node --env-file-if-exists=.env dist/main.js",
     "test": "node --test tests/*.test.cjs",
     "smoke": "node scripts/rehearsal.cjs",
     "train": "node scripts/train.cjs",

@@ -1,3 +1,5 @@
+import { source, digest } from "./evidence";
+import { isDeepStrictEqual } from "node:util";
 import {
   DataSource,
   Entity,
@@ -10,9 +12,17 @@ import {
   Injectable,
   ConflictException,
   BadRequestException,
+  ServiceUnavailableException,
 } from "@nestjs/common";
 import { createClient } from "redis";
-import { Command, State, decide, opening, view } from "./folio";
+import {
+  Command,
+  State,
+  decide,
+  opening,
+  view,
+  validateCommand,
+} from "./folio";
 import { Counter } from "prom-client";
 @Entity()
 export class Folio {
@@ -30,13 +40,23 @@ export class Decision {
   @Column() key!: string;
   @Column("simple-json") command!: Command;
   @Column("simple-json") snapshot!: State;
+  @Column({ nullable: true, type: "text" }) requestId?: string;
+  @Column({ nullable: true, type: "text" }) release?: string;
+  @Column({ type: "simple-json", nullable: true }) response?: ReturnType<
+    typeof view
+  >;
   @Column() at!: string;
 }
 const url = process.env.DATABASE_URL;
 const common = { entities: [Folio, Decision], synchronize: !url };
 export const db = new DataSource(
   url
-    ? { type: "postgres", url, ...common }
+    ? {
+        type: "postgres",
+        url,
+        extra: { connectionTimeoutMillis: 3500 },
+        ...common,
+      }
     : {
         type: "sqljs",
         location: process.env.DB_FILE || "palimpsest.sqlite",
@@ -71,49 +91,90 @@ export class Ledger {
       .getRepository(Decision)
       .find({ where: { folio: id }, order: { version: "ASC" } });
   }
-  async read(id: string, cut?: number) {
-    const k = "folio:" + id;
-    const cached = cache?.isReady ? await cache.get(k).catch(() => null) : null;
-    if (cached) {
-      hits.inc({ result: "hit" });
-      return JSON.parse(cached);
-    }
-    hits.inc({ result: "miss" });
-    let state =
+  async read(id: string, cut?: number, res?: any) {
+    const latest =
       (await db.getRepository(Folio).findOneBy({ id }))?.state ?? opening();
-    if (cut !== undefined) {
-      if (!Number.isInteger(cut) || cut < 0 || cut > state.version)
-        throw new BadRequestException("Unknown version");
-      state =
-        (await this.events(id)).filter((e) => e.version <= cut).at(-1)
-          ?.snapshot ?? opening();
+    const v = cut ?? latest.version;
+    if (!Number.isInteger(v) || v < 0 || v > latest.version)
+      throw new BadRequestException("Unknown version");
+    const frozen = latest.source || source;
+    const k = ["pal:v2", digest(frozen), id, v].join(":");
+    const hit = cache?.isReady ? await cache.get(k).catch(() => null) : null;
+    if (hit) {
+      try {
+        const data = JSON.parse(hit);
+        if (data.id === id && data.version === v) {
+          hits.inc({ result: "hit" });
+          res?.setHeader("X-Cache", "hit");
+          return data as ReturnType<typeof view>;
+        }
+      } catch {}
     }
-    const data = view(state);
+    const result = cache?.isReady ? "miss" : "bypass";
+    hits.inc({ result });
+    res?.setHeader("X-Cache", result);
+    const entry =
+      v && v !== latest.version
+        ? await db.getRepository(Decision).findOneBy({ folio: id, version: v })
+        : null;
+    if (v && v !== latest.version && !entry)
+      throw new ServiceUnavailableException("Missing history");
+    const data =
+      entry?.response ??
+      view(
+        v
+          ? { ...(entry?.snapshot || latest), source: frozen }
+          : opening(frozen),
+        id,
+      );
     if (cache?.isReady)
       await cache.set(k, JSON.stringify(data), { EX: 20 }).catch(() => null);
     return data;
   }
-  async apply(id: string, c: Command, actor: string) {
+  async apply(
+    id: string,
+    c: Command,
+    actor: string,
+    requestId = "local",
+    res?: any,
+  ) {
+    validateCommand(c);
     const run = () =>
       db.transaction(async (manager) => {
         const repo = manager.getRepository(Folio);
-        if (url)
-          await manager.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
-            id,
-          ]);
-        let folio = await repo.findOne({
-          where: { id },
-          ...(url ? { lock: { mode: "pessimistic_write" as const } } : {}),
-        });
-        if (!folio) folio = repo.create({ id, state: opening() });
+        if (url) {
+          await manager.query("SET LOCAL lock_timeout='3s'");
+          await manager.query(
+            "SELECT pg_advisory_xact_lock(hashtextextended($1,0))",
+            [id],
+          );
+        }
+        const folio =
+          (await repo.findOne({
+            where: { id },
+            ...(url ? { lock: { mode: "pessimistic_write" as const } } : {}),
+          })) ?? repo.create({ id, state: opening() });
         const journal = manager.getRepository(Decision);
         const prev = await journal.findOneBy({ folio: id, key: c.key });
         if (prev) {
-          if (prev.actor !== actor || prev.command.action !== c.action)
-            throw new ConflictException("Key taken");
-          return view(folio.state);
+          if (
+            prev.actor !== actor ||
+            !isDeepStrictEqual(prev.command, JSON.parse(JSON.stringify(c)))
+          )
+            throw new ConflictException("Command key has different meaning");
+          return {
+            accepted: false,
+            data:
+              prev.response ??
+              view(
+                { ...prev.snapshot, source: prev.snapshot.source || source },
+                id,
+              ),
+          };
         }
+        folio.state.source ??= source;
         folio.state = decide(folio.state, c, actor);
+        const data = view(folio.state, id);
         await repo.save(folio);
         await journal.insert({
           folio: id,
@@ -122,9 +183,12 @@ export class Ledger {
           actor,
           command: c,
           snapshot: folio.state,
+          requestId,
+          release: process.env.RELEASE_ID || "palimpsest-2",
+          response: data,
           at: new Date().toISOString(),
-        });
-        return view(folio.state);
+        } as any);
+        return { accepted: true, data };
       });
     const op = url ? run() : this.tail.then(run);
     if (!url)
@@ -132,9 +196,10 @@ export class Ledger {
         () => {},
         () => {},
       );
-    const state = await op;
-    commits.inc({ action: c.action });
-    if (cache?.isReady) await cache.del("folio:" + id).catch(() => null);
-    return state;
+    const { accepted, data } = await op;
+    if (accepted) commits.inc({ action: c.action });
+    res?.setHeader("X-Decision", accepted ? "accepted" : "replayed");
+    res?.setHeader("X-Version", String(data.version));
+    return data;
   }
 }

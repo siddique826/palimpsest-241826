@@ -1,0 +1,3 @@
+2027-01-01T06:03:33.868Z east stop
+2027-01-01T06:03:48.030Z east restart
+{"ok":true,"node":"east","release":"palimpsest-2"}2027-01-01T06:03:52.140Z east ready

@@ -1,0 +1,328 @@
+TAP version 13
+# Subtest: no token
+ok 1 - no token
+  ---
+  duration_ms: 3336.717101
+  type: 'test'
+  ...
+# Subtest: wrong desk
+ok 2 - wrong desk
+  ---
+  duration_ms: 26.157137
+  type: 'test'
+  ...
+# Subtest: unknown field
+ok 3 - unknown field
+  ---
+  duration_ms: 12.229628
+  type: 'test'
+  ...
+# Subtest: irrelevant field
+ok 4 - irrelevant field
+  ---
+  duration_ms: 17.331657
+  type: 'test'
+  ...
+# Subtest: bad version
+ok 5 - bad version
+  ---
+  duration_ms: 11.275706
+  type: 'test'
+  ...
+# Subtest: missing publication
+ok 6 - missing publication
+  ---
+  duration_ms: 12.917406
+  type: 'test'
+  ...
+# Subtest: legitimate open
+ok 7 - legitimate open
+  ---
+  duration_ms: 30.452644
+  type: 'test'
+  ...
+# Subtest: stale write
+ok 8 - stale write
+  ---
+  duration_ms: 16.261127
+  type: 'test'
+  ...
+# Subtest: replica authorises
+ok 9 - replica authorises
+  ---
+  duration_ms: 29.042258
+  type: 'test'
+  ...
+# Subtest: reused key changed input
+ok 10 - reused key changed input
+  ---
+  duration_ms: 23.747675
+  type: 'test'
+  ...
+# Subtest: original response survives advancement
+ok 11 - original response survives advancement
+  ---
+  duration_ms: 13.879476
+  type: 'test'
+  ...
+# Subtest: history and live stay isolated
+ok 12 - history and live stay isolated
+  ---
+  duration_ms: 25.82715
+  type: 'test'
+  ...
+# Subtest: journal retains exactly two accepts
+ok 13 - journal retains exactly two accepts
+  ---
+  duration_ms: 9.658292
+  type: 'test'
+  ...
+# Subtest: simultaneous opening different keys
+ok 14 - simultaneous opening different keys
+  ---
+  duration_ms: 41.859282
+  type: 'test'
+  ...
+# Subtest: parallel retries commit once
+ok 15 - parallel retries commit once
+  ---
+  duration_ms: 111.978101
+  type: 'test'
+  ...
+# Subtest: runtime probability agrees
+ok 16 - runtime probability agrees
+  ---
+  duration_ms: 223.110481
+  type: 'test'
+  ...
+# Subtest: edge
+ok 17 - edge
+  ---
+  duration_ms: 5.99462
+  type: 'test'
+  ...
+# Subtest: different colours
+ok 18 - different colours
+  ---
+  duration_ms: 0.314955
+  type: 'test'
+  ...
+# Subtest: unknown
+ok 19 - unknown
+  ---
+  duration_ms: 0.429718
+  type: 'test'
+  ...
+# Subtest: range
+ok 20 - range
+  ---
+  duration_ms: 0.276697
+  type: 'test'
+  ...
+# Subtest: opening account
+ok 21 - opening account
+  ---
+  duration_ms: 0.285771
+  type: 'test'
+  ...
+# Subtest: start
+ok 22 - start
+  ---
+  duration_ms: 0.826416
+  type: 'test'
+  ...
+# Subtest: inspection catalogue
+ok 23 - inspection catalogue
+  ---
+  duration_ms: 0.280313
+  type: 'test'
+  ...
+# Subtest: inspect
+ok 24 - inspect
+  ---
+  duration_ms: 5.142826
+  type: 'test'
+  ...
+# Subtest: unknown excludes margins
+ok 25 - unknown excludes margins
+  ---
+  duration_ms: 1.414864
+  type: 'test'
+  ...
+# Subtest: before is row-local
+ok 26 - before is row-local
+  ---
+  duration_ms: 0.710011
+  type: 'test'
+  ...
+# Subtest: box not card count
+ok 27 - box not card count
+  ---
+  duration_ms: 0.939116
+  type: 'test'
+  ...
+# Subtest: same words have four sentence pairs
+ok 28 - same words have four sentence pairs
+  ---
+  duration_ms: 0.548447
+  type: 'test'
+  ...
+# Subtest: pending costs
+ok 29 - pending costs
+  ---
+  duration_ms: 1.673153
+  type: 'test'
+  ...
+# Subtest: blank still blocks shared site
+ok 30 - blank still blocks shared site
+  ---
+  duration_ms: 0.348295
+  type: 'test'
+  ...
+# Subtest: second blank refused
+ok 31 - second blank refused
+  ---
+  duration_ms: 3.122128
+  type: 'test'
+  ...
+# Subtest: blank revision refused
+ok 32 - blank revision refused
+  ---
+  duration_ms: 0.840268
+  type: 'test'
+  ...
+# Subtest: same answer refused
+ok 33 - same answer refused
+  ---
+  duration_ms: 5.401065
+  type: 'test'
+  ...
+# Subtest: must have reason
+ok 34 - must have reason
+  ---
+  duration_ms: 2.145415
+  type: 'test'
+  ...
+# Subtest: conflict no weight
+ok 35 - conflict no weight
+  ---
+  duration_ms: 2.746672
+  type: 'test'
+  ...
+# Subtest: conflict stops policy
+ok 36 - conflict stops policy
+  ---
+  duration_ms: 4.175466
+  type: 'test'
+  ...
+# Subtest: appeal restores one
+ok 37 - appeal restores one
+  ---
+  duration_ms: 9.395969
+  type: 'test'
+  ...
+# Subtest: published immutable
+ok 38 - published immutable
+  ---
+  duration_ms: 2.411406
+  type: 'test'
+  ...
+# Subtest: reject duplicate strip
+ok 39 - reject duplicate strip
+  ---
+  duration_ms: 0.388987
+  type: 'test'
+  ...
+# Subtest: reject bad cost
+ok 40 - reject bad cost
+  ---
+  duration_ms: 0.387054
+  type: 'test'
+  ...
+# Subtest: Brier evaluation matches runtime
+ok 41 - Brier evaluation matches runtime
+  ---
+  duration_ms: 2.765791
+  type: 'test'
+  ...
+# Subtest: constant weight and score ties
+ok 42 - constant weight and score ties
+  ---
+  duration_ms: 1.287772
+  type: 'test'
+  ...
+# Subtest: minimum subsets The Ash Copy7
+ok 43 - minimum subsets The Ash Copy7
+  ---
+  duration_ms: 5.04657
+  type: 'test'
+  ...
+# Subtest: minimum subsets The Ash Copy8
+ok 44 - minimum subsets The Ash Copy8
+  ---
+  duration_ms: 1.97635
+  type: 'test'
+  ...
+# Subtest: minimum subsets The Flood Depositions5
+ok 45 - minimum subsets The Flood Depositions5
+  ---
+  duration_ms: 3.79268
+  type: 'test'
+  ...
+# Subtest: all actions match independent exhaustive tree The Flood Depositions
+ok 46 - all actions match independent exhaustive tree The Flood Depositions
+  ---
+  duration_ms: 112.397277
+  type: 'test'
+  ...
+# Subtest: all actions match independent exhaustive tree The Ash Copy
+ok 47 - all actions match independent exhaustive tree The Ash Copy
+  ---
+  duration_ms: 5.020605
+  type: 'test'
+  ...
+# Subtest: synthetic seed 241826 variant 0
+ok 48 - synthetic seed 241826 variant 0
+  ---
+  duration_ms: 12.159803
+  type: 'test'
+  ...
+# Subtest: synthetic seed 241826 variant 1
+ok 49 - synthetic seed 241826 variant 1
+  ---
+  duration_ms: 0.644682
+  type: 'test'
+  ...
+# Subtest: synthetic seed 241826 variant 2
+ok 50 - synthetic seed 241826 variant 2
+  ---
+  duration_ms: 2.898892
+  type: 'test'
+  ...
+# Subtest: synthetic seed 241826 variant 3
+ok 51 - synthetic seed 241826 variant 3
+  ---
+  duration_ms: 1.267781
+  type: 'test'
+  ...
+# Subtest: synthetic seed 241826 variant 4
+ok 52 - synthetic seed 241826 variant 4
+  ---
+  duration_ms: 30.292105
+  type: 'test'
+  ...
+# Subtest: synthetic seed 241826 variant 5
+ok 53 - synthetic seed 241826 variant 5
+  ---
+  duration_ms: 2.283943
+  type: 'test'
+  ...
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4266.754711

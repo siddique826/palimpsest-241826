@@ -22,9 +22,21 @@ function summary(predict) {
     })),
   };
 }
+const grid = require("../data/evaluation.json").grid;
+function lookup(s) {
+  const key = [s.ink, s.fibres, s.gap]
+    .map((x, i) => Math.min(3, Math.floor((x * 4) / (i === 2 ? 25 : 100))))
+    .join("/");
+  const [k, n] = grid[key] || [0, 0];
+  return (k + 4 * constant) / (n + 4);
+}
 console.log(
   JSON.stringify(
-    { constant: summary(() => constant), logit: summary(probability) },
+    {
+      constant: summary(() => constant),
+      logit: summary(probability),
+      grid: summary(lookup),
+    },
     null,
     2,
   ),

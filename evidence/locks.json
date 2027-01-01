@@ -1,0 +1,29 @@
+{
+  "otherMs": 3.238341000000048,
+  "sqlstate": "55P03",
+  "waitMs": 255.17129999999997,
+  "recovered": true,
+  "plan": [
+    {
+      "QUERY PLAN": "Index Scan using decision_folio_version_key on decision  (cost=0.29..8.30 rows=1 width=108) (actual time=0.320..0.321 rows=1 loops=1)"
+    },
+    {
+      "QUERY PLAN": "  Index Cond: ((folio)::text = 'plan-7100'::text)"
+    },
+    {
+      "QUERY PLAN": "  Buffers: shared hit=3"
+    },
+    {
+      "QUERY PLAN": "Planning:"
+    },
+    {
+      "QUERY PLAN": "  Buffers: shared hit=64"
+    },
+    {
+      "QUERY PLAN": "Planning Time: 0.159 ms"
+    },
+    {
+      "QUERY PLAN": "Execution Time: 0.336 ms"
+    }
+  ]
+}

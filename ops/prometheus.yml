@@ -1,6 +1,8 @@
 global:
-  scrape_interval: 5s
+  scrape_interval: 3s
+  evaluation_interval: 3s
+rule_files: [alerts.yml]
 scrape_configs:
-  - folio_name: palimpsest
+  - job_name: palimpsest
     static_configs:
-      - targets: ['east:3000', 'west:3000']
+      - targets: ['east:3000','west:3000']

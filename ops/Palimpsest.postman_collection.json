@@ -26,7 +26,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code === 201) pm.collectionVariables.set('token', pm.response.json().token);"
+              "if(pm.response.code===201) pm.environment.set('token', pm.response.json().token);"
             ]
           }
         }
@@ -126,6 +126,170 @@
       "request": {
         "method": "GET",
         "url": "{{base}}/api/folio/{{folio}}/analysis",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1 authorise · curator",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/folio/{{folio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\":\"authorise\",\"test\":\"T4\",\"version\":1,\"key\":\"{{$guid}}\"}"
+        }
+      }
+    },
+    {
+      "name": "2 record · examiner",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/folio/{{folio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\":\"record\",\"test\":\"T4\",\"answer\":\"yes\",\"version\":2,\"key\":\"{{$guid}}\"}"
+        }
+      }
+    },
+    {
+      "name": "3 authorise · curator",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/folio/{{folio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\":\"authorise\",\"test\":\"T5\",\"version\":3,\"key\":\"{{$guid}}\"}"
+        }
+      }
+    },
+    {
+      "name": "4 record · examiner",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/folio/{{folio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\":\"record\",\"test\":\"T5\",\"answer\":\"no\",\"version\":4,\"key\":\"{{$guid}}\"}"
+        }
+      }
+    },
+    {
+      "name": "5 submit · curator",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/folio/{{folio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\":\"submit\",\"version\":5,\"key\":\"{{$guid}}\"}"
+        }
+      }
+    },
+    {
+      "name": "6 publish · historian",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/folio/{{folio}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\":\"publish\",\"version\":6,\"key\":\"{{$guid}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Verify a historical witness",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/folio/{{folio}}/check?at=1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"key\":\"A+.Q+.D+.I+.O+.H+/B+.W+.E+.N+.P+.G+\"}"
+        }
+      }
+    },
+    {
+      "name": "Pinned version 3",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/folio/{{folio}}?at=3",
         "header": [
           {
             "key": "Content-Type",

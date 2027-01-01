@@ -1,0 +1,1 @@
+{"status":"success","data":{"alerts":[{"labels":{"alertname":"LostReplica","severity":"warning"},"annotations":{"summary":"Fewer than two archive targets are reachable"},"state":"firing","activeAt":"2027-01-01T06:03:36.912951619Z","value":"1e+00"}]}}

@@ -1,0 +1,36 @@
+{
+  "opening": 24,
+  "first": {
+    "id": "T2",
+    "worst": 0,
+    "mean": 0,
+    "branches": [
+      {
+        "answer": "yes",
+        "size": 12,
+        "pairs": 0
+      },
+      {
+        "answer": "no",
+        "size": 12,
+        "pairs": 0
+      },
+      {
+        "answer": "blank",
+        "size": 24,
+        "pairs": 0
+      }
+    ]
+  },
+  "afterBlank": [
+    "T1",
+    "T2",
+    "T3",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9"
+  ],
+  "p": 0.5817410202857979
+}

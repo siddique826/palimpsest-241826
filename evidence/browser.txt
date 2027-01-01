@@ -1,0 +1,3 @@
+{"ok":true,"node":"6f3b2e08d07a","release":"palimpsest-2"}PASS curator opens and authorises T4
+PASS examiner records and revises on mobile
+PASS historian publishes, traces supersession, compares historical witnesses and validates order

@@ -17,8 +17,7 @@ async function login(name) {
   return (
     await request("login", "", {
       name,
-      password:
-        process.env[name.toUpperCase() + "_PASSWORD"] || name + "-local",
+      password: process.env[name.toUpperCase() + "_PASSWORD"],
     })
   ).token;
 }
