@@ -13,7 +13,7 @@ jobs:
       - run: node --test --test-reporter=tap tests/*.test.cjs > results/check.tap
       - run: npm audit --omit=dev --audit-level=high --json > results/dependencies.json
       - run: node scripts/setup.cjs && docker build --build-arg RELEASE_ID="$GITHUB_SHA" -t palimpsest:local .
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: palimpsest:local
           format: json
